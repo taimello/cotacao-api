@@ -5,8 +5,11 @@ import java.util.Map;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
+import com.tainaramello.cotacao_api.exception.CotacaoIndisponivelException;
 import com.tainaramello.cotacao_api.exception.MoedaNaoEncontradaException;
 
 @Component
@@ -36,7 +39,8 @@ public class AwesomeApiClient {
             // 3 montar a chave do map: ex "USDBRL"
             String chave = moeda + "BRL";
 
-            // 4 buscar no map pela chave e devolver a cotação, caso não exista, lançar exceção
+            // 4 buscar no map pela chave e devolver a cotação, caso não exista, lançar
+            // exceção
             AwesomeApiCotacao cotacao = resposta.get(chave);
             if (cotacao == null) {
                 throw new MoedaNaoEncontradaException(moeda);
@@ -44,6 +48,8 @@ public class AwesomeApiClient {
             return cotacao;
         } catch (HttpClientErrorException.NotFound e) {
             throw new MoedaNaoEncontradaException(moeda);
+        } catch (HttpServerErrorException | ResourceAccessException e) {
+            throw new CotacaoIndisponivelException(e);
         }
     }
 }
