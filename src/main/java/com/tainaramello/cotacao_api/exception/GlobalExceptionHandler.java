@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import com.tainaramello.cotacao_api.dto.ErroResponse;
 
@@ -14,11 +15,21 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MoedaNaoEncontradaException.class)
     public ResponseEntity<ErroResponse> tratarMoedaNaoEncontradaException(MoedaNaoEncontradaException e) {
-        ErroResponse error = new ErroResponse(
+        ErroResponse erro = new ErroResponse(
                 HttpStatus.NOT_FOUND.value(),
                 e.getMessage(),
                 LocalDateTime.now());
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErroResponse> tratarErrodeValidacao(HandlerMethodValidationException e) {
+        ErroResponse erro = new ErroResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                e.getAllErrors().get(0).getDefaultMessage(),
+                LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 }

@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.tainaramello.cotacao_api.dto.CotacaoResponse;
 import com.tainaramello.cotacao_api.service.CotacaoService;
 
+import jakarta.validation.constraints.Pattern;
+
 @RestController
 @RequestMapping("/cotacoes")
 public class CotacaoController {
@@ -19,7 +21,8 @@ public class CotacaoController {
     }
 
     @GetMapping("/{moeda}")
-    public CotacaoResponse buscarCotacao(@PathVariable String moeda) {
+    public CotacaoResponse buscarCotacao(
+            @PathVariable @Pattern(regexp = "[A-Z]{3}", message = "moeda deve ter 3 letras maiúsculas ex: USD") String moeda) {
         return cotacaoService.buscarCotacao(moeda);
     }
 }

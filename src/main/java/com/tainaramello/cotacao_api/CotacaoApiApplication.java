@@ -9,5 +9,4 @@ public class CotacaoApiApplication {
 
 		SpringApplication.run(CotacaoApiApplication.class, args);
 	}
-
 }
